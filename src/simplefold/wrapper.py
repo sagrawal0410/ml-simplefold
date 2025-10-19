@@ -206,13 +206,18 @@ class InferenceWrapper:
         tau,
         device,
         backend,
+        esm_model,
+        esm_dict,
+        af2_to_esm,
     ):
         self.num_steps = num_steps
         self.nsample_per_protein = nsample_per_protein
         self.tau = tau
         self.device = device
         self.backend = backend
-
+        self.esm_model = esm_model
+        self.esm_dict = esm_dict
+        self.af2_to_esm = af2_to_esm
         if self.backend == "mlx" and not MLX_AVAILABLE:
             self.backend = "torch"
             print("MLX not installed, switch to torch backend.")
@@ -238,8 +243,9 @@ class InferenceWrapper:
 
     def initialize_esm_model(self):
         # load ESM2 model
-        esm_model, esm_dict = esm_registry["esm2_3B"]()
-        af2_to_esm = _af2_to_esm(esm_dict)
+        esm_model = self.esm_model
+        esm_dict = self.esm_dict
+        af2_to_esm = self.af2_to_esm
 
         if self.backend == "torch":
             esm_model = esm_model.to(self.device)
